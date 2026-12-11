@@ -12,7 +12,12 @@ import Darwin
 import Glibc
 #endif
 
-func compile(_ source: String, _ chunk: inout Chunk) -> Bool {
+func compile(_ source: String) -> Bool {
+    var chunk: Chunk {
+        get { Compiler.current.function.chunk }
+        set { Compiler.current.function.chunk = newValue }
+    }
+
     var scanner = Scanner(source)
     
     struct Parser {
@@ -134,11 +139,18 @@ func compile(_ source: String, _ chunk: inout Chunk) -> Bool {
         var depth: Int
     }
     
+    enum FunctionType {
+        case function, script
+    }
+    
     struct Compiler {
+        let function: Function
+        let type: FunctionType
+
         var locals: [Local] = []
         var scopeDepth: Int = 0
         
-        static var current = Compiler()
+        static var current = Compiler(type: .script)
     }
     
     var parser = Parser(

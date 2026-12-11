@@ -11,6 +11,7 @@ enum Value: CustomStringConvertible, Equatable {
     case `nil`
     case number(Double)
     case string(String)
+    case function(Function)
     
     var description: String {
         switch self {
@@ -18,6 +19,7 @@ enum Value: CustomStringConvertible, Equatable {
         case .nil: return "nil"
         case let .number(n): return String(format: "%g", n)
         case let .string(s): return s
+        case let .function(f): return "<fn \(f.name)>"
         }
     }
     
@@ -27,5 +29,21 @@ enum Value: CustomStringConvertible, Equatable {
         case .bool(false): return true
         default: return false
         }
+    }
+}
+
+final class Function: Equatable {
+    static func == (lhs: Function, rhs: Function) -> Bool {
+        lhs === rhs
+    }
+    
+    let arity: Int
+    var chunk: Chunk
+    let name: String
+    
+    init(_ name: String, arity: Int) {
+        self.arity = arity
+        self.chunk = Chunk()
+        self.name = name
     }
 }
